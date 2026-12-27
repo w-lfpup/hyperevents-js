@@ -51,7 +51,7 @@ export class ArrayBufferEvent
 	#requestState: ArrayBufferRequestState;
 
 	constructor(requestState: ArrayBufferRequestState, eventInit?: EventInit) {
-		super("#html", eventInit);
+		super("#arraybuffer", eventInit);
 		this.#requestState = requestState;
 	}
 

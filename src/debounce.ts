@@ -5,7 +5,7 @@ interface Callback {
 	(dispatchParams: DispatchParams): void;
 }
 
-export function debounced(params: DispatchParams, cb: Callback): boolean {
+export function debounced(params: DispatchParams, callback: Callback): boolean {
 	let windowMs = getDebouncedParams(params);
 	if (!windowMs) return false;
 
@@ -21,9 +21,9 @@ export function debounced(params: DispatchParams, cb: Callback): boolean {
 	if (prevReceipt) window.clearTimeout(prevReceipt);
 
 	let receipt = window.setTimeout(function () {
-		cb(params);
+		callback(params);
 
-		// clean up after
+		// clean up
 		debounceMap.delete(event.type);
 		if (!debounceMap.size) memory.debounce.delete(target);
 	}, windowMs);

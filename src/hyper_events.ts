@@ -1,3 +1,17 @@
+
+/*
+	Need to decouple throttles and abort signals.
+
+	There are instances where you want to throttle
+	a group of descendants via parent node
+
+	<nav click:throttle-ms>
+		<li><a click:="_html">
+		<li><a click:="_html">
+	</nav>
+*/
+
+
 import type { DispatchParams, ComposerCallback } from "./type_flyweight.js";
 
 import { composeAction } from "./action_event.js";

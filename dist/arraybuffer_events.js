@@ -2,7 +2,7 @@ import { createFetch } from "./type_flyweight.js";
 export class ArrayBufferEvent extends Event {
     #requestState;
     constructor(requestState, eventInit) {
-        super("#html", eventInit);
+        super("#arraybuffer", eventInit);
         this.#requestState = requestState;
     }
     get requestState() {

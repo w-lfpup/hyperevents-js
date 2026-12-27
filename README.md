@@ -2,6 +2,13 @@
 
 A hypertext extension for the browser.
 
+## CHALLENGE
+
+Different pages load from different links
+Do we daisy chain a click:target_url?
+or do we click:throttle="_document | _target" for now?
+Probably the later. It's localized or global and that's it. 
+
 ## About
 
 HyperEvents enables HTML to:
@@ -127,9 +134,10 @@ Fetch html using the following syntax:
 ```html
 <input
 	type="button"
-	input:="_html"
-	input:type="get_some_html"
+	input:="get_some_html"
 	input:url="/fetch/some.html"
+	input:response="html"
+	input:kind="_html"
 >
 ```
 
@@ -157,8 +165,8 @@ Fetch and dispatch JSON using the following syntax:
 
 ```html
 <span
-	pointerdown:="_json"
-	pointerdown:type="get_some_json"
+	pointerdown:="get_some_json"
+	pointerdown:res="json"
 	pointerdown:url="/ping/api.json">
 </span>
 ```
@@ -245,14 +253,16 @@ Json, Html, ArrayBuffer requests are declared with the following attributes:
 
 ```html
 <form
-	submit:="_html"
 	submit:url="get_some.html"
 	submit:method="POST"
+	submit:response="html"
 	submit:timeout-ms="2500"
 	submit:prevent-default>
 	<button type=submit>bark!</button>
 </form>
 ```
+
+The associated form data is sent as the request body.
 
 ## License
 

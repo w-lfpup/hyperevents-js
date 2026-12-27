@@ -1,5 +1,5 @@
 import memory from "./memory.js";
-export function debounced(params, cb) {
+export function debounced(params, callback) {
     let windowMs = getDebouncedParams(params);
     if (!windowMs)
         return false;
@@ -13,7 +13,7 @@ export function debounced(params, cb) {
     if (prevReceipt)
         window.clearTimeout(prevReceipt);
     let receipt = window.setTimeout(function () {
-        cb(params);
+        callback(params);
         debounceMap.delete(event.type);
         if (!debounceMap.size)
             memory.debounce.delete(target);

@@ -1,8 +1,3 @@
-/*
-	For now the queue-state resides in module scope.
-	
-	A stretch-goal might be attaching the queue map to the window itself.
-*/
 import type { DispatchParams, Atom } from "./type_flyweight.js";
 
 import memory from "./memory.js";

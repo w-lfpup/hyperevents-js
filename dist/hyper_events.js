@@ -48,8 +48,8 @@ function dispatch(event, dispatchTarget, infix = ":") {
             event.preventDefault();
         if (target.hasAttribute(`${type}${infix}stop-immediate-propagation`))
             return;
-        let kindAndType = getKindAndType(event, target, infix);
-        if (kindAndType) {
+        let actionAndResponseType = getActionAndResponseType(event, target, infix);
+        if (actionAndResponseType) {
             let { throttle, abortController } = throttled({
                 target,
                 dispatchTarget,
@@ -58,12 +58,12 @@ function dispatch(event, dispatchTarget, infix = ":") {
             });
             if (throttle)
                 continue;
-            let { kind, htype } = kindAndType;
+            let { action, responseType } = actionAndResponseType;
             let dispatchParams = {
-                type: htype,
+                responseType,
                 target,
                 dispatchTarget,
-                kind,
+                type: action,
                 infix,
                 event,
                 abortController,
@@ -75,22 +75,21 @@ function dispatch(event, dispatchTarget, infix = ":") {
             return;
     }
 }
-function getKindAndType(event, target, infix) {
-    let { type: eventType } = event;
-    let kind = target.getAttribute(`${eventType}${infix}`);
-    if (!kind)
+function getActionAndResponseType(event, target, infix) {
+    let action = target.getAttribute(`${event.type}${infix}`);
+    if (!action)
         return;
-    let htype = target.getAttribute(`${eventType}${infix}type`);
-    if (hEventReactions.has(kind) && htype)
-        return { kind, htype };
-    if ("_esmodule" === kind)
-        return { kind, htype: htype || "_esmodule" };
-    if (kind && !htype)
-        return { kind: "_action", htype: kind };
+    let responseType = target.getAttribute(`${event.type}${infix}responseType`);
+    if (null === responseType)
+        return { action, responseType: "_action" };
+    if ("_esmodule" === responseType)
+        return { action, responseType };
+    if (hEventReactions.has(responseType))
+        return { action, responseType };
 }
 function dispatchEvent(params) {
-    let { kind } = params;
-    let composer = hEventReactions.get(kind);
+    let { responseType } = params;
+    let composer = hEventReactions.get(responseType);
     if (!composer)
         return;
     let Atom = composer(params);

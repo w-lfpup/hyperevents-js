@@ -1,10 +1,10 @@
 export interface DispatchParams {
-    kind: string;
+    type: string;
     target: Element;
     event: Event;
     dispatchTarget: EventTarget;
     abortController?: AbortController;
-    type: string;
+    responseType: string;
     infix: string;
 }
 export interface Atom {

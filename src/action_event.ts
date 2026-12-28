@@ -44,11 +44,9 @@ class Action implements Atom {
 	#formData: FormData | undefined = undefined;
 
 	#dispatchParams;
-	#actionType;
 
-	constructor(dispatchParams: DispatchParams, actionType: string) {
+	constructor(dispatchParams: DispatchParams) {
 		this.#dispatchParams = dispatchParams;
-		this.#actionType = actionType;
 
 		let { target } = this.#dispatchParams;
 		if (target instanceof HTMLFormElement)
@@ -60,7 +58,7 @@ class Action implements Atom {
 
 		let actionEvent = new ActionEvent({
 			status: "queued",
-			type: this.#actionType,
+			type: this.#dispatchParams.type,
 			formData: this.#formData,
 			target,
 			event,
@@ -76,7 +74,7 @@ class Action implements Atom {
 
 		let actionEvent = new ActionEvent({
 			status: "resolved",
-			type: this.#actionType,
+			type: this.#dispatchParams.type,
 			formData: this.#formData,
 			target,
 			event,
@@ -89,5 +87,5 @@ class Action implements Atom {
 export function composeAction(
 	dispatchParams: DispatchParams,
 ): Atom {
-	return new Action(dispatchParams, dispatchParams.type);
+	return new Action(dispatchParams);
 }

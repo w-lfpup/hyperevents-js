@@ -8,10 +8,8 @@ export class ActionEvent extends Event {
 class Action {
     #formData = undefined;
     #dispatchParams;
-    #actionType;
-    constructor(dispatchParams, actionType) {
+    constructor(dispatchParams) {
         this.#dispatchParams = dispatchParams;
-        this.#actionType = actionType;
         let { target } = this.#dispatchParams;
         if (target instanceof HTMLFormElement)
             this.#formData = new FormData(target);
@@ -20,7 +18,7 @@ class Action {
         let { dispatchTarget, event, target } = this.#dispatchParams;
         let actionEvent = new ActionEvent({
             status: "queued",
-            type: this.#actionType,
+            type: this.#dispatchParams.type,
             formData: this.#formData,
             target,
             event,
@@ -33,7 +31,7 @@ class Action {
         let { dispatchTarget, event, target } = this.#dispatchParams;
         let actionEvent = new ActionEvent({
             status: "resolved",
-            type: this.#actionType,
+            type: this.#dispatchParams.type,
             formData: this.#formData,
             target,
             event,
@@ -42,5 +40,5 @@ class Action {
     }
 }
 export function composeAction(dispatchParams) {
-    return new Action(dispatchParams, dispatchParams.type);
+    return new Action(dispatchParams);
 }

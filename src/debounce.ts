@@ -25,7 +25,8 @@ export function debounced(params: DispatchParams, callback: Callback): boolean {
 
 		// clean up
 		debounceMap.delete(event.type);
-		if (!debounceMap.size) memory.debounce.delete(target);
+		// if (!debounceMap.size) memory.debounce.delete(target);
+		memory.debounce.delete(target);
 	}, windowMs);
 
 	debounceMap.set(event.type, receipt);

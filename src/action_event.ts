@@ -12,7 +12,6 @@ import type { DispatchParams, Atom } from "./type_flyweight.js";
 export interface ActionQueuedInterface {
 	status: "queued";
 	event: Event;
-	formData?: FormData;
 	target: EventTarget;
 	type: string;
 }
@@ -20,7 +19,6 @@ export interface ActionQueuedInterface {
 export interface ActionCompleteInterface {
 	status: "resolved";
 	event: Event;
-	formData?: FormData;
 	target: EventTarget;
 	type: string;
 }
@@ -41,16 +39,10 @@ export class ActionEvent extends Event implements ActionEventInterface {
 }
 
 class Action implements Atom {
-	#formData: FormData | undefined = undefined;
-
 	#dispatchParams;
 
 	constructor(dispatchParams: DispatchParams) {
 		this.#dispatchParams = dispatchParams;
-
-		let { target } = this.#dispatchParams;
-		if (target instanceof HTMLFormElement)
-			this.#formData = new FormData(target);
 	}
 
 	queue(): void {
@@ -59,7 +51,6 @@ class Action implements Atom {
 		let actionEvent = new ActionEvent({
 			status: "queued",
 			type: this.#dispatchParams.type,
-			formData: this.#formData,
 			target,
 			event,
 		});
@@ -75,7 +66,6 @@ class Action implements Atom {
 		let actionEvent = new ActionEvent({
 			status: "resolved",
 			type: this.#dispatchParams.type,
-			formData: this.#formData,
 			target,
 			event,
 		});
@@ -84,8 +74,6 @@ class Action implements Atom {
 	}
 }
 
-export function composeAction(
-	dispatchParams: DispatchParams,
-): Atom {
+export function composeAction(dispatchParams: DispatchParams): Atom {
 	return new Action(dispatchParams);
 }

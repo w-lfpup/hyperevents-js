@@ -79,9 +79,7 @@ class JsonFetch implements Atom {
 	}
 }
 
-export function composeJson(
-	dispatchParams: DispatchParams,
-): Atom | undefined {
+export function composeJson(dispatchParams: DispatchParams): Atom | undefined {
 	let request = createFetch(dispatchParams);
 	if (!request) return;
 

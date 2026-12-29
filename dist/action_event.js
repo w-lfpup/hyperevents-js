@@ -6,20 +6,15 @@ export class ActionEvent extends Event {
     }
 }
 class Action {
-    #formData = undefined;
     #dispatchParams;
     constructor(dispatchParams) {
         this.#dispatchParams = dispatchParams;
-        let { target } = this.#dispatchParams;
-        if (target instanceof HTMLFormElement)
-            this.#formData = new FormData(target);
     }
     queue() {
         let { dispatchTarget, event, target } = this.#dispatchParams;
         let actionEvent = new ActionEvent({
             status: "queued",
             type: this.#dispatchParams.type,
-            formData: this.#formData,
             target,
             event,
         });
@@ -32,7 +27,6 @@ class Action {
         let actionEvent = new ActionEvent({
             status: "resolved",
             type: this.#dispatchParams.type,
-            formData: this.#formData,
             target,
             event,
         });

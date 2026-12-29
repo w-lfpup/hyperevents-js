@@ -1,4 +1,3 @@
-
 /*
 	Need to find different than kind or type
 
@@ -18,7 +17,6 @@
 		<li><a click:="_html">
 	</nav>
 */
-
 
 import type { DispatchParams, ComposerCallback } from "./type_flyweight.js";
 
@@ -106,7 +104,11 @@ function dispatch(
 		if (target.hasAttribute(`${type}${infix}stop-immediate-propagation`))
 			return;
 
-		let actionAndResponseType = getActionAndResponseType(event, target, infix);
+		let actionAndResponseType = getActionAndResponseType(
+			event,
+			target,
+			infix,
+		);
 		if (actionAndResponseType) {
 			let { throttle, abortController } = throttled({
 				target,

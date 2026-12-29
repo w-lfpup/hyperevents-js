@@ -13,6 +13,7 @@ import type {
 	Atom,
 } from "./type_flyweight.js";
 
+// createRequest makes more sense here
 import { createFetch } from "./type_flyweight.js";
 
 interface HtmlRequestQueuedInterface extends FetchParamsInterface {
@@ -79,9 +80,7 @@ class HtmlFetch implements Atom {
 	}
 }
 
-export function composeHtml(
-	dispatchParams: DispatchParams,
-): Atom | undefined {
+export function composeHtml(dispatchParams: DispatchParams): Atom | undefined {
 	let htmlRequest = createFetch(dispatchParams);
 	if (!htmlRequest) return;
 

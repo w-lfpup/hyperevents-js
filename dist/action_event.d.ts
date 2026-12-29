@@ -10,14 +10,12 @@ import type { DispatchParams, Atom } from "./type_flyweight.js";
 export interface ActionQueuedInterface {
     status: "queued";
     event: Event;
-    formData?: FormData;
     target: EventTarget;
     type: string;
 }
 export interface ActionCompleteInterface {
     status: "resolved";
     event: Event;
-    formData?: FormData;
     target: EventTarget;
     type: string;
 }

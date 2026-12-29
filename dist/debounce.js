@@ -15,8 +15,7 @@ export function debounced(params, callback) {
     let receipt = window.setTimeout(function () {
         callback(params);
         debounceMap.delete(event.type);
-        if (!debounceMap.size)
-            memory.debounce.delete(target);
+        memory.debounce.delete(target);
     }, windowMs);
     debounceMap.set(event.type, receipt);
     return true;

@@ -6,8 +6,8 @@ A hypertext extension for the browser.
 
 Different pages load from different links
 Do we daisy chain a click:target_url?
-or do we click:throttle="_document | _target" for now?
-Probably the later. It's localized or global and that's it. 
+or do we click:throttle="\_document | \_target" for now?
+Probably the later. It's localized or global and that's it.
 
 ## About
 
@@ -134,7 +134,7 @@ Fetch html using the following syntax:
 ```html
 <input
 	type="button"
-	
+
 	input:="get_some_html"
 	input:url="/fetch/some.html"
 	input:action-type="_html"
@@ -257,8 +257,9 @@ Json, Html, ArrayBuffer requests are declared with the following attributes:
 	submit:method="POST"
 	submit:response_type="html"
 	submit:timeout-ms="2500"
-	submit:prevent-default>
-	<button type=submit>bark!</button>
+	submit:prevent-default
+>
+	<button type="submit">bark!</button>
 </form>
 ```
 

@@ -34,10 +34,7 @@ export class Queue {
 	}
 }
 
-export function queued(
-	dispatchParams: DispatchParams,
-	atom: Atom,
-): boolean {
+export function queued(dispatchParams: DispatchParams, atom: Atom): boolean {
 	let { target, event, infix } = dispatchParams;
 
 	let queueAttr = target.hasAttribute(`${event.type}${infix}queue`);

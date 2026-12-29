@@ -29,11 +29,11 @@ function createRequest(dispatchParams, requestParams) {
     if (abortController)
         signals.push(abortController.signal);
     let signal = AbortSignal.any(signals);
-    let formData;
+    let body;
     if (target instanceof HTMLFormElement)
-        formData = new FormData(target);
+        body = new FormData(target);
     return new Request(url, {
-        body: formData,
+        body,
         signal,
         method,
     });

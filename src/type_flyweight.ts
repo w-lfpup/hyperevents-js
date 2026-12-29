@@ -71,11 +71,11 @@ function createRequest(
 	if (abortController) signals.push(abortController.signal);
 	let signal = AbortSignal.any(signals);
 
-	let formData: FormData | undefined;
-	if (target instanceof HTMLFormElement) formData = new FormData(target);
+	let body: FormData | undefined;
+	if (target instanceof HTMLFormElement) body = new FormData(target);
 
 	return new Request(url, {
-		body: formData,
+		body,
 		signal,
 		method,
 	});

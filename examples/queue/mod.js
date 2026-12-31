@@ -1,9 +1,9 @@
 import { HyperEvents } from "hyperevents";
-const _hyperEvents = new HyperEvents({
+const hyperEvents = new HyperEvents({
     host: document,
-    connected: true,
     eventNames: ["click"],
 });
+hyperEvents.connect();
 let ul = document.querySelector("ul");
 document.addEventListener("#html", function (e) {
     let { requestState: rs } = e;

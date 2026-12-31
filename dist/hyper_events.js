@@ -19,8 +19,6 @@ export class HyperEvents {
     constructor(params) {
         this.#params = params;
         this.#target = params.target ?? params.host;
-        if (this.#params.connected)
-            this.connect();
     }
     connect() {
         let { host, eventNames } = this.#params;

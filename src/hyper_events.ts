@@ -30,7 +30,6 @@ import { queued } from "./queue.js";
 import { composeArrayBuffer } from "./arraybuffer_events.js";
 
 export interface HyperEventsParamsInterface {
-	connected?: boolean;
 	eventNames: string[];
 	host: EventTarget;
 	target?: EventTarget;
@@ -62,8 +61,6 @@ export class HyperEvents {
 	constructor(params: HyperEventsParamsInterface) {
 		this.#params = params;
 		this.#target = params.target ?? params.host;
-
-		if (this.#params.connected) this.connect();
 	}
 
 	connect() {

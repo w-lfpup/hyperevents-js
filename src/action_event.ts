@@ -16,14 +16,14 @@ export interface ActionQueuedInterface {
 	type: string;
 }
 
-export interface ActionCompleteInterface {
+export interface ActionResolvedInterface {
 	status: "resolved";
 	event: Event;
 	target: EventTarget;
 	type: string;
 }
 
-type ActionStatus = ActionQueuedInterface | ActionCompleteInterface;
+type ActionStatus = ActionQueuedInterface | ActionResolvedInterface;
 
 export interface ActionEventInterface extends Event {
 	action: ActionStatus;

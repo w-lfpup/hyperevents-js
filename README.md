@@ -217,7 +217,7 @@ Import EsModules using the following syntax:
 Then listen for request state with `#esmodule` events in javascript-land.
 
 ```ts
-document.addEventListener("application/json", function (e: EsModuleEvent) {
+document.addEventListener("#esmodule", function (e: EsModuleEvent) {
 	let { type, status, url } = e.requestState;
 
 	if ("queued" === rs.status) {

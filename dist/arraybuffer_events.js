@@ -19,7 +19,12 @@ class ArrayBufferFetch {
     queue() {
         let { dispatchTarget, type } = this.#dispatchParams;
         let { url, method } = this.#request;
-        let event = new ArrayBufferEvent({ status: "queued", url, method, type });
+        let event = new ArrayBufferEvent({
+            status: "queued",
+            url,
+            method,
+            type,
+        });
         dispatchTarget.dispatchEvent(event);
     }
     exec() {
@@ -37,7 +42,12 @@ function fetchArrayBuffer(dispatchParams, request) {
         return;
     let { dispatchTarget, type } = dispatchParams;
     let { url, method } = request;
-    let event = new ArrayBufferEvent({ status: "requested", url, method, type });
+    let event = new ArrayBufferEvent({
+        status: "requested",
+        url,
+        method,
+        type,
+    });
     dispatchTarget.dispatchEvent(event);
     return fetch(request)
         .then(resolveResponseBody)

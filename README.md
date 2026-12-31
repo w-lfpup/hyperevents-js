@@ -149,7 +149,7 @@ Fetch and dispatch JSON using the following syntax:
 ```html
 <span
 	pointerdown:="get_some_json"
-	pointerdown:content-type="application/json"
+	pointerdown:htype="_appli_cation/json"
 	pointerdown:url="/ping/api.json">
 </span>
 ```
@@ -209,8 +209,8 @@ Import EsModules using the following syntax:
 ```html
 <div
 	pointerover:="fetch_es_module"
-	pointerover:url="/components/yet-another-button.js"
-	pointerover:content-type="application/json">
+	pointerover:htype="_json"
+	pointerover:url="/components/yet-another-button.js">
 </div>
 ```
 
@@ -238,12 +238,10 @@ Json, Html, ArrayBuffer, and ESModule requests are declared with the following a
 ```html
 <button
 	submit:="get_some_html"
-	submit:content-type="text/html"
+	submit:htype="_text/_html"
 	submit:url="get_some.html"
 	submit:method="POST"
-	submit:timeout-ms="2500"
-	submit:prevent-default
->
+	submit:timeout-ms="2500">
 	Bark!
 </button>
 ```
@@ -253,12 +251,11 @@ Fetch Events declared on a form element will send the form as the request body/
 ```html
 <form
 	submit:="get_some_html"
+	submit:htype="html"
 	submit:url="get_some.html"
 	submit:method="POST"
-	submit:htype="html"
 	submit:timeout-ms="2500"
-	submit:prevent-default
->
+	submit:prevent-default>
 	<button type="submit">bark!</button>
 </form>
 ```

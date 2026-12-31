@@ -6,7 +6,7 @@ import { throttled } from "./throttle.js";
 import { debounced } from "./debounce.js";
 import { queued } from "./queue.js";
 import { composeArrayBuffer } from "./arraybuffer_events.js";
-const hEventReactions = new Map([
+const hypereventReactions = new Map([
     ["_esmodule", composeEsModule],
     ["_json", composeJson],
     ["_html", composeHtml],
@@ -58,9 +58,9 @@ function dispatch(event, dispatchTarget, infix = ":") {
             });
             if (throttle)
                 continue;
-            let { action, responseType } = actionAndResponseType;
+            let { action, hType } = actionAndResponseType;
             let dispatchParams = {
-                responseType,
+                hType,
                 target,
                 dispatchTarget,
                 type: action,
@@ -76,20 +76,16 @@ function dispatch(event, dispatchTarget, infix = ":") {
     }
 }
 function getActionAndResponseType(event, target, infix) {
-    let action = target.getAttribute(`${event.type}${infix}`);
-    if (!action)
-        return;
-    let responseType = target.getAttribute(`${event.type}${infix}responseType`);
-    if (null === responseType)
-        return { action, responseType: "_action" };
-    if ("_esmodule" === responseType)
-        return { action, responseType };
-    if (hEventReactions.has(responseType))
-        return { action, responseType };
+    let action = target.getAttribute(`${event.type}${infix}`) ?? "__untitled-event__";
+    let hType = target.getAttribute(`${event.type}${infix}htype`);
+    if (null === hType)
+        return { action, hType: "_action" };
+    if (hypereventReactions.has(hType))
+        return { action, hType };
 }
 function dispatchEvent(params) {
-    let { responseType } = params;
-    let composer = hEventReactions.get(responseType);
+    let { hType } = params;
+    let composer = hypereventReactions.get(hType);
     if (!composer)
         return;
     let Atom = composer(params);

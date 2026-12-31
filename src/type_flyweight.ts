@@ -3,8 +3,8 @@ export interface DispatchParams {
 	target: Element;
 	event: Event;
 	dispatchTarget: EventTarget;
-	abortController?: AbortController;
-	responseType: string;
+	abortController: AbortController | undefined;
+	hType: string;
 	infix: string;
 }
 
@@ -24,6 +24,7 @@ export interface ComposerCallback {
 }
 
 export interface FetchParamsInterface {
+	type: string;
 	url: string;
 	method: string;
 }

@@ -2,27 +2,18 @@
 
 A hypertext extension for the browser.
 
-## CHALLENGE
-
-Different pages load from different links
-Do we daisy chain a click:target_url?
-or do we click:throttle="\_document | \_target" for now?
-Probably the later. It's localized or global and that's it.
-
 ## About
 
-HyperEvents enables HTML to:
+HyperEvents enables developers to leverage any UI Event in HTML to:
 
-- Query JSON APIs
+- Dispatch redux-like actions
 - Fetch HTML fragments
 - Lazy-load ESModules
-- Dispatch redux-like actions
+- Query JSON APIs
 - Retrieve ArrayBuffers
-- Throttle, queue, and debounce any of the above
+- Throttle, queue, and debounce any hyperevent
 
-It's all the frontend basics for frontend without all the cruft.
-
-HyperEvents is built for the modern web (2026). It is ideal for server renders.
+It's a declarative, server friendly, html spec-compliant syntax with all the frontend neccessities.
 
 ## Install
 
@@ -40,59 +31,51 @@ npm install @w-lfpup/hyperevents
 
 ## Setup
 
-Add a `target` and some `eventNames` on instantiation.
+Assign a `host` and include `eventNames` on instantiation. Then `connect` the instance to the `host`.
 
 ```ts
-let _hyperEvents = new HyperEvents({
+let hyperEvents = new HyperEvents({
 	host: document,
-	connected: true,
 	eventNames: ["click", "input", "pointerdown", "pointermove"],
 });
+hyperevents.connect();
 ```
 
-## Action events
+## How to use HyperEvents
 
-Dispatch actions with the following syntax:
+Let's start with Action Events.
+
+### Action events
+
+Action events are the most basic (and useful) HyperEvent. They're similar to redux events. They're meant for local client-side interactions between HTML and a datastore.
+
+Dispatch an action event with the following syntax:
 
 ```html
-<button click:="update_something"></button>
+<button click:="update_state"></button>
 ```
 
-Then listen for `#action` events in javascript-land.
+The above declares that when a person `clicks` that button an `ActionEvent` is dispatched with the type `update_state`.
+
+Then listen for `#action` events in javascript-land and .
 
 ```ts
 document.addEventListener("#action", function (e: ActionEvent) {
-	let { type, event, target, formData, status } = e.action;
+	let { type } = e.action;
+	// let { type, event, target, status } = e.action;
 
-	if ("queued" === status) {
-	}
-	if ("resolved" === status) {
+	if ("update_state" === type) {
+		// update a datastore here here
 	}
 });
 ```
 
-## Event behavior
-
-A HyperEvent uses a familiar DOM event jargon to describe its behavior.
-
-Below is a subset of the Event API reflected in hyperevent syntax:
-
-```html
-<button
-	click:prevent-default
-	click:stop-propagation
-	click:stop-immediate-propagation
->
-	hai :3!
-</button>
-```
-
-## Throttle events
+## Throttle
 
 Any hyperevent can be throttled.
 
 The example below below will throttle clicks on the `<button>` element every 500 ms under two conditions:
-(1) the same hyperevent occured on (2) the same element.
+(1) the same event occured on (2) the same element.
 
 ```html
 <section
@@ -101,12 +84,12 @@ The example below below will throttle clicks on the `<button>` element every 500
 </section>
 ```
 
-## Debounce events
+## Debounce
 
 Any hyperevent can be debounced.
 
 The example below below will debounce clicks on the `<button>` element every 500 ms under two conditions:
-(1) the same hyperevent occured on (2) the same element.
+(1) the same event occured on (2) the same element.
 
 ```html
 <input
@@ -114,7 +97,7 @@ The example below below will debounce clicks on the `<button>` element every 500
 	input:debounce-ms="300">
 ```
 
-## Queue events
+## Queue
 
 Any hyperevent can be queued.
 
@@ -132,13 +115,13 @@ The example below will queue a hyperevent with the following syntax:
 Fetch html using the following syntax:
 
 ```html
-<input
-	type="button"
-
+<button
 	input:="get_some_html"
 	input:url="/fetch/some.html"
-	input:action-type="_html"
+	input:htype="html"
 >
+	Bork!
+<button>
 ```
 
 Then listen for request state with `#html` events in javascript-land.
@@ -166,7 +149,7 @@ Fetch and dispatch JSON using the following syntax:
 ```html
 <span
 	pointerdown:="get_some_json"
-	pointerdown:response_type="json"
+	pointerdown:content-type="application/json"
 	pointerdown:url="/ping/api.json">
 </span>
 ```
@@ -189,14 +172,14 @@ document.addEventListener("#json", function (e: JsonEvent) {
 });
 ```
 
-## Retrieve ArrayBuffers
+## ArrayBuffers
 
-Retrieve an array using the following syntax:
+Retrieve a block of memory using ArrayBuffors with the following syntax:
 
 ```html
 <span
 	pointerdown:="get_some_data"
-	pointerdown:response_type="arraybuffer"
+	pointerdown:htype="_arraybuffer"
 	pointerdown:url="/ping/video/api">
 </span>
 ```
@@ -225,15 +208,16 @@ Import EsModules using the following syntax:
 
 ```html
 <div
-	pointerover:="_esmodule"
-	pointerover:url="/components/yet-another-button.js">
+	pointerover:="fetch_es_module"
+	pointerover:url="/components/yet-another-button.js"
+	pointerover:content-type="application/json">
 </div>
 ```
 
 Then listen for request state with `#esmodule` events in javascript-land.
 
 ```ts
-document.addEventListener("#esmodule", function (e: EsModuleEvent) {
+document.addEventListener("application/json", function (e: EsModuleEvent) {
 	let { type, status, url } = e.requestState;
 
 	if ("queued" === rs.status) {
@@ -249,13 +233,29 @@ document.addEventListener("#esmodule", function (e: EsModuleEvent) {
 
 ## Fetch behavior
 
-Json, Html, ArrayBuffer requests are declared with the following attributes:
+Json, Html, ArrayBuffer, and ESModule requests are declared with the following attributes:
+
+```html
+<button
+	submit:="get_some_html"
+	submit:content-type="text/html"
+	submit:url="get_some.html"
+	submit:method="POST"
+	submit:timeout-ms="2500"
+	submit:prevent-default
+>
+	Bark!
+</button>
+```
+
+Fetch Events declared on a form element will send the form as the request body/
 
 ```html
 <form
+	submit:="get_some_html"
 	submit:url="get_some.html"
 	submit:method="POST"
-	submit:response_type="html"
+	submit:htype="html"
 	submit:timeout-ms="2500"
 	submit:prevent-default
 >

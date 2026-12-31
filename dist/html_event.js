@@ -17,9 +17,9 @@ class HtmlFetch {
         this.#request = request;
     }
     queue() {
-        let { dispatchTarget } = this.#dispatchParams;
+        let { dispatchTarget, type } = this.#dispatchParams;
         let { url, method } = this.#request;
-        let event = new HtmlEvent({ status: "queued", url, method });
+        let event = new HtmlEvent({ status: "queued", url, method, type });
         dispatchTarget.dispatchEvent(event);
     }
     exec() {
@@ -33,11 +33,11 @@ export function composeHtml(dispatchParams) {
     return new HtmlFetch(dispatchParams, htmlRequest);
 }
 function fetchHtml(dispatchParams, request) {
-    if (dispatchParams.abortController?.signal.aborted)
+    if (request.signal.aborted)
         return;
-    let { dispatchTarget } = dispatchParams;
+    let { dispatchTarget, type } = dispatchParams;
     let { url, method } = request;
-    let event = new HtmlEvent({ status: "requested", url, method });
+    let event = new HtmlEvent({ status: "requested", url, method, type });
     dispatchTarget.dispatchEvent(event);
     return fetch(request)
         .then(resolveResponseBody)
@@ -48,6 +48,7 @@ function fetchHtml(dispatchParams, request) {
             html,
             url,
             method,
+            type,
         });
         dispatchTarget.dispatchEvent(event);
     })
@@ -57,6 +58,7 @@ function fetchHtml(dispatchParams, request) {
             error,
             url,
             method,
+            type,
         });
         dispatchTarget.dispatchEvent(event);
     });

@@ -67,10 +67,10 @@ class JsonFetch implements Atom {
 	}
 
 	queue(): void {
-		let { target } = this.#dispatchParams;
+		let { target, type } = this.#dispatchParams;
 
 		let { url, method } = this.#request;
-		let event = new JsonEvent({ status: "queued", url, method });
+		let event = new JsonEvent({ status: "queued", url, method, type });
 		target.dispatchEvent(event);
 	}
 
@@ -90,12 +90,12 @@ function fetchJson(
 	dispatchParams: DispatchParams,
 	request: Request,
 ): Promise<void> | undefined {
-	if (dispatchParams.abortController?.signal.aborted) return;
+	if (request.signal.aborted) return;
 
-	let { dispatchTarget } = dispatchParams;
+	let { dispatchTarget, type } = dispatchParams;
 	let { url, method } = request;
 
-	let event = new JsonEvent({ status: "requested", url, method });
+	let event = new JsonEvent({ status: "requested", url, method, type });
 	dispatchTarget.dispatchEvent(event);
 
 	return fetch(request)
@@ -107,6 +107,7 @@ function fetchJson(
 				json,
 				url,
 				method,
+				type,
 			});
 			dispatchTarget.dispatchEvent(event);
 		})
@@ -116,6 +117,7 @@ function fetchJson(
 				error,
 				url,
 				method,
+				type,
 			});
 			dispatchTarget.dispatchEvent(event);
 		});

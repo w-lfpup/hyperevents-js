@@ -68,10 +68,10 @@ class HtmlFetch implements Atom {
 	}
 
 	queue(): void {
-		let { dispatchTarget } = this.#dispatchParams;
+		let { dispatchTarget, type } = this.#dispatchParams;
 		let { url, method } = this.#request;
 
-		let event = new HtmlEvent({ status: "queued", url, method });
+		let event = new HtmlEvent({ status: "queued", url, method, type });
 		dispatchTarget.dispatchEvent(event);
 	}
 
@@ -91,12 +91,12 @@ function fetchHtml(
 	dispatchParams: DispatchParams,
 	request: Request,
 ): Promise<void> | undefined {
-	if (dispatchParams.abortController?.signal.aborted) return;
+	if (request.signal.aborted) return;
 
-	let { dispatchTarget } = dispatchParams;
+	let { dispatchTarget, type } = dispatchParams;
 	let { url, method } = request;
 
-	let event = new HtmlEvent({ status: "requested", url, method });
+	let event = new HtmlEvent({ status: "requested", url, method, type });
 	dispatchTarget.dispatchEvent(event);
 
 	return fetch(request)
@@ -108,6 +108,7 @@ function fetchHtml(
 				html,
 				url,
 				method,
+				type,
 			});
 			dispatchTarget.dispatchEvent(event);
 		})
@@ -117,6 +118,7 @@ function fetchHtml(
 				error,
 				url,
 				method,
+				type,
 			});
 			dispatchTarget.dispatchEvent(event);
 		});

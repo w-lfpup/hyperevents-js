@@ -70,10 +70,15 @@ class ArrayBufferFetch implements Atom {
 	}
 
 	queue(): void {
-		let { dispatchTarget } = this.#dispatchParams;
+		let { dispatchTarget, type } = this.#dispatchParams;
 		let { url, method } = this.#request;
 
-		let event = new ArrayBufferEvent({ status: "queued", url, method });
+		let event = new ArrayBufferEvent({
+			status: "queued",
+			url,
+			method,
+			type,
+		});
 		dispatchTarget.dispatchEvent(event);
 	}
 
@@ -95,12 +100,17 @@ function fetchArrayBuffer(
 	dispatchParams: DispatchParams,
 	request: Request,
 ): Promise<void> | undefined {
-	if (dispatchParams.abortController?.signal.aborted) return;
+	if (request.signal.aborted) return;
 
-	let { dispatchTarget } = dispatchParams;
+	let { dispatchTarget, type } = dispatchParams;
 	let { url, method } = request;
 
-	let event = new ArrayBufferEvent({ status: "requested", url, method });
+	let event = new ArrayBufferEvent({
+		status: "requested",
+		url,
+		method,
+		type,
+	});
 	dispatchTarget.dispatchEvent(event);
 
 	return fetch(request)
@@ -112,6 +122,7 @@ function fetchArrayBuffer(
 				arrayBuffer,
 				url,
 				method,
+				type,
 			});
 			dispatchTarget.dispatchEvent(event);
 		})
@@ -121,6 +132,7 @@ function fetchArrayBuffer(
 				error,
 				url,
 				method,
+				type,
 			});
 			dispatchTarget.dispatchEvent(event);
 		});

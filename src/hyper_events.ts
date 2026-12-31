@@ -44,10 +44,10 @@ export interface HyperEventsInterface {
 
 interface ActionAndResponseType {
 	action: string;
-	responseType: string;
+	hType: string;
 }
 
-const hEventReactions = new Map<string, ComposerCallback>([
+const hypereventReactions = new Map<string, ComposerCallback>([
 	["_esmodule", composeEsModule],
 	["_json", composeJson],
 	["_html", composeHtml],
@@ -88,6 +88,11 @@ export class HyperEvents {
 	}
 }
 
+// need a better logic
+// every "request" based controller needs it
+// actions might be obtuse
+// get abort controller
+
 function dispatch(
 	event: Event,
 	dispatchTarget: EventTarget,
@@ -110,6 +115,8 @@ function dispatch(
 			infix,
 		);
 		if (actionAndResponseType) {
+			// has throttle || queue
+			// should throttle
 			let { throttle, abortController } = throttled({
 				target,
 				dispatchTarget,
@@ -120,9 +127,11 @@ function dispatch(
 			// find out if debounce update
 			if (throttle) continue;
 
-			let { action, responseType } = actionAndResponseType;
+			// then get throttler (abort controller)
+
+			let { action, hType } = actionAndResponseType;
 			let dispatchParams: DispatchParams = {
-				responseType,
+				hType,
 				target,
 				dispatchTarget,
 				type: action,
@@ -145,20 +154,19 @@ function getActionAndResponseType(
 	target: Element,
 	infix: string,
 ): ActionAndResponseType | undefined {
-	let action = target.getAttribute(`${event.type}${infix}`);
-	if (!action) return;
+	let action =
+		target.getAttribute(`${event.type}${infix}`) ?? "__untitled-event__";
+	let hType = target.getAttribute(`${event.type}${infix}htype`);
 
-	let responseType = target.getAttribute(`${event.type}${infix}responseType`);
-	if (null === responseType) return { action, responseType: "_action" };
-	if ("_esmodule" === responseType) return { action, responseType };
-	if (hEventReactions.has(responseType)) return { action, responseType };
+	if (null === hType) return { action, hType: "_action" };
+	if (hypereventReactions.has(hType)) return { action, hType };
 }
 
 // this could just be an object, ergonomics might be better for debounce
 function dispatchEvent(params: DispatchParams) {
-	let { responseType } = params;
+	let { hType } = params;
 
-	let composer = hEventReactions.get(responseType);
+	let composer = hypereventReactions.get(hType);
 	if (!composer) return;
 
 	let Atom = composer(params);

@@ -17,9 +17,9 @@ class JsonFetch {
         this.#request = request;
     }
     queue() {
-        let { target } = this.#dispatchParams;
+        let { target, type } = this.#dispatchParams;
         let { url, method } = this.#request;
-        let event = new JsonEvent({ status: "queued", url, method });
+        let event = new JsonEvent({ status: "queued", url, method, type });
         target.dispatchEvent(event);
     }
     exec() {
@@ -33,11 +33,11 @@ export function composeJson(dispatchParams) {
     return new JsonFetch(dispatchParams, request);
 }
 function fetchJson(dispatchParams, request) {
-    if (dispatchParams.abortController?.signal.aborted)
+    if (request.signal.aborted)
         return;
-    let { dispatchTarget } = dispatchParams;
+    let { dispatchTarget, type } = dispatchParams;
     let { url, method } = request;
-    let event = new JsonEvent({ status: "requested", url, method });
+    let event = new JsonEvent({ status: "requested", url, method, type });
     dispatchTarget.dispatchEvent(event);
     return fetch(request)
         .then(resolveResponseBody)
@@ -48,6 +48,7 @@ function fetchJson(dispatchParams, request) {
             json,
             url,
             method,
+            type,
         });
         dispatchTarget.dispatchEvent(event);
     })
@@ -57,6 +58,7 @@ function fetchJson(dispatchParams, request) {
             error,
             url,
             method,
+            type,
         });
         dispatchTarget.dispatchEvent(event);
     });

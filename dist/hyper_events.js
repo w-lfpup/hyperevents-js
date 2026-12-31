@@ -76,8 +76,12 @@ function dispatch(event, dispatchTarget, infix = ":") {
     }
 }
 function getActionAndResponseType(event, target, infix) {
-    let action = target.getAttribute(`${event.type}${infix}`) ?? "__untitled-event__";
+    let action = target.getAttribute(`${event.type}${infix}`);
     let hType = target.getAttribute(`${event.type}${infix}htype`);
+    if (null === action && hType === "_esmodule")
+        return { action: "__untitled-esmodule-action__", hType };
+    if (null === action)
+        return;
     if (null === hType)
         return { action, hType: "_action" };
     if (hypereventReactions.has(hType))

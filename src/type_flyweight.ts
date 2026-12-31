@@ -31,15 +31,6 @@ export interface FetchParamsInterface {
 
 const FALLBACK_TIMEOUT_MS = 10000;
 
-// export function createFetch(
-// 	dispatchParams: DispatchParams,
-// ): Request | undefined {
-// 	let requestParams = getRequestParams(dispatchParams);
-// 	if (!requestParams) return;
-
-// 	return createRequest(dispatchParams, requestParams);
-// }
-
 export function getRequestParams(
 	dispatchParams: DispatchParams,
 ): RequestParams | undefined {

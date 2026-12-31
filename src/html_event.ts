@@ -80,6 +80,7 @@ class HtmlFetch implements Atom {
 			this.#dispatchParams,
 			this.#requestParams,
 		);
+
 		return fetchHtml(this.#dispatchParams, request);
 	}
 }

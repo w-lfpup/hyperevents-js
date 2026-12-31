@@ -154,10 +154,15 @@ function getActionAndResponseType(
 	target: Element,
 	infix: string,
 ): ActionAndResponseType | undefined {
-	let action =
-		target.getAttribute(`${event.type}${infix}`) ?? "__untitled-event__";
+	let action = target.getAttribute(`${event.type}${infix}`);
 	let hType = target.getAttribute(`${event.type}${infix}htype`);
 
+	// allow es modules without an action type
+	if (null === action && hType === "_esmodule")
+		return { action: "__untitled-esmodule-action__", hType };
+	if (null === action) return;
+
+	// allow actions without an htype
 	if (null === hType) return { action, hType: "_action" };
 	if (hypereventReactions.has(hType)) return { action, hType };
 }

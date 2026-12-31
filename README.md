@@ -47,7 +47,7 @@ Let's start with Action Events.
 
 ### Action events
 
-Action events are the most basic (and useful) HyperEvent. They're similar to redux events. They're meant for local client-side interactions between HTML and a datastore.
+Action events are the most basic (and useful) HyperEvent. They're similar to redux events. They're meant for syncronous local client-side interactions between HTML and a datastore.
 
 Dispatch an action event with the following syntax:
 
@@ -110,16 +110,49 @@ The example below will queue a hyperevent with the following syntax:
 </button>
 ```
 
-## Fetch HTML
+## Fetch Events
+
+HyperEvents let developers fetch files from a server declaratively.
+
+Json, Html, ArrayBuffer, and ESModule requests all share the following attributes:
+
+```html
+<button
+	submit:="get_some_html"
+	submit:url="fragment.html"
+	submit:method="GET"
+	submit:timeout-ms="2500"
+	submit:htype="_html">
+	Bark!
+</button>
+```
+
+Fetch Events declared on a form element will send the form as the request body. Use the `submit:prevent-default` attribute to prevent form submission
+in the DOM.
+
+```html
+<form
+	submit:="get_some_html"
+	submit:url="form_response.html"
+	submit:method="POST"
+	submit:timeout-ms="2500"
+	submit:prevent-default
+	submit:htype="_html">
+	<button type="submit">bark!</button>
+</form>
+```
+
+The associated form data is sent as the request body.
+
+### Fetch HTML
 
 Fetch html using the following syntax:
 
 ```html
 <button
 	input:="get_some_html"
-	input:url="/fetch/some.html"
-	input:htype="html"
->
+	input:url="fragment.html"
+	input:htype="_html">
 	Bork!
 <button>
 ```
@@ -142,15 +175,15 @@ document.addEventListener("#html", function (e: HtmlEvent) {
 });
 ```
 
-## Fetch JSON
+### Fetch JSON
 
 Fetch and dispatch JSON using the following syntax:
 
 ```html
 <span
 	pointerdown:="get_some_json"
-	pointerdown:htype="_appli_cation/json"
-	pointerdown:url="/ping/api.json">
+	pointerdown:url="/ping/api.json"
+	pointerdown:htype="_json">
 </span>
 ```
 
@@ -172,15 +205,15 @@ document.addEventListener("#json", function (e: JsonEvent) {
 });
 ```
 
-## ArrayBuffers
+### ArrayBuffers
 
 Retrieve a block of memory using ArrayBuffors with the following syntax:
 
 ```html
 <span
 	pointerdown:="get_some_data"
-	pointerdown:htype="_arraybuffer"
-	pointerdown:url="/ping/video/api">
+	pointerdown:url="/ping/video/api"
+	pointerdown:htype="_arraybuffer">
 </span>
 ```
 
@@ -202,15 +235,15 @@ document.addEventListener("#arraybuffer", function (e: ArrayBufferEvent) {
 });
 ```
 
-## Import EsModules
+### Import EsModules
 
 Import EsModules using the following syntax:
 
 ```html
 <div
-	pointerover:="fetch_es_module"
-	pointerover:htype="_json"
-	pointerover:url="/components/yet-another-button.js">
+	pointerover:="lazy_load_web_component"
+	pointerover:url="/components/yet-another-button.js"
+	pointerover:htype="_esmodule">
 </div>
 ```
 
@@ -230,37 +263,6 @@ document.addEventListener("#esmodule", function (e: EsModuleEvent) {
 	}
 });
 ```
-
-## Fetch behavior
-
-Json, Html, ArrayBuffer, and ESModule requests are declared with the following attributes:
-
-```html
-<button
-	submit:="get_some_html"
-	submit:htype="_text/_html"
-	submit:url="get_some.html"
-	submit:method="POST"
-	submit:timeout-ms="2500">
-	Bark!
-</button>
-```
-
-Fetch Events declared on a form element will send the form as the request body/
-
-```html
-<form
-	submit:="get_some_html"
-	submit:htype="html"
-	submit:url="get_some.html"
-	submit:method="POST"
-	submit:timeout-ms="2500"
-	submit:prevent-default>
-	<button type="submit">bark!</button>
-</form>
-```
-
-The associated form data is sent as the request body.
 
 ## License
 

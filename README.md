@@ -99,7 +99,7 @@ The example below below will debounce clicks on the `<button>` element every 500
 
 ## Queue
 
-Any hyperevent can be queued.
+Any hyperevent can be queued. However, for ease and simplicity, there is only one (1) document-wide queue.
 
 The example below will queue a hyperevent with the following syntax:
 
@@ -204,6 +204,9 @@ document.addEventListener("#json", function (e: JsonEvent) {
 	}
 });
 ```
+
+In typescript the JSON payload is `any`. Developers will need to
+verify objects and reduce type-scope.
 
 ### ArrayBuffers
 

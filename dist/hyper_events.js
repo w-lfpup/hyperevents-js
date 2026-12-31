@@ -6,7 +6,7 @@ import { throttled } from "./throttle.js";
 import { debounced } from "./debounce.js";
 import { queued } from "./queue.js";
 import { composeArrayBuffer } from "./arraybuffer_events.js";
-const hEventReactions = new Map([
+const hypereventReactions = new Map([
     ["_esmodule", composeEsModule],
     ["_json", composeJson],
     ["_html", composeHtml],
@@ -19,8 +19,6 @@ export class HyperEvents {
     constructor(params) {
         this.#params = params;
         this.#target = params.target ?? params.host;
-        if (this.#params.connected)
-            this.connect();
     }
     connect() {
         let { host, eventNames } = this.#params;
@@ -48,8 +46,8 @@ function dispatch(event, dispatchTarget, infix = ":") {
             event.preventDefault();
         if (target.hasAttribute(`${type}${infix}stop-immediate-propagation`))
             return;
-        let kindAndType = getKindAndType(event, target, infix);
-        if (kindAndType) {
+        let actionAndResponseType = getActionAndResponseType(event, target, infix);
+        if (actionAndResponseType) {
             let { throttle, abortController } = throttled({
                 target,
                 dispatchTarget,
@@ -58,12 +56,12 @@ function dispatch(event, dispatchTarget, infix = ":") {
             });
             if (throttle)
                 continue;
-            let { kind, htype } = kindAndType;
+            let { action, hType } = actionAndResponseType;
             let dispatchParams = {
-                type: htype,
+                hType,
                 target,
                 dispatchTarget,
-                kind,
+                type: action,
                 infix,
                 event,
                 abortController,
@@ -75,28 +73,27 @@ function dispatch(event, dispatchTarget, infix = ":") {
             return;
     }
 }
-function getKindAndType(event, target, infix) {
-    let { type: eventType } = event;
-    let kind = target.getAttribute(`${eventType}${infix}`);
-    if (!kind)
+function getActionAndResponseType(event, target, infix) {
+    let action = target.getAttribute(`${event.type}${infix}`);
+    let hType = target.getAttribute(`${event.type}${infix}htype`);
+    if (null === action && hType === "_esmodule")
+        return { action: "__untitled-esmodule-action__", hType };
+    if (null === action)
         return;
-    let htype = target.getAttribute(`${eventType}${infix}type`);
-    if (hEventReactions.has(kind) && htype)
-        return { kind, htype };
-    if ("_esmodule" === kind)
-        return { kind, htype: htype || "_esmodule" };
-    if (kind && !htype)
-        return { kind: "_action", htype: kind };
+    if (null === hType)
+        return { action, hType: "_action" };
+    if (hypereventReactions.has(hType))
+        return { action, hType };
 }
 function dispatchEvent(params) {
-    let { kind } = params;
-    let composer = hEventReactions.get(kind);
+    let { hType } = params;
+    let composer = hypereventReactions.get(hType);
     if (!composer)
         return;
-    let queueable = composer(params);
-    if (!queueable)
+    let Atom = composer(params);
+    if (!Atom)
         return;
-    if (queued(params, queueable))
+    if (queued(params, Atom))
         return;
-    queueable.fetch();
+    Atom.exec();
 }

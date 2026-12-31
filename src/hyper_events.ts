@@ -1,3 +1,23 @@
+/*
+	Need to find different than kind or type
+
+
+	action name
+	action resposse type
+*/
+
+/*
+	Need to decouple throttles and abort signals.
+
+	There are instances where you want to throttle
+	a group of descendants via parent node
+
+	<nav click:throttle-ms>
+		<li><a click:="_html">
+		<li><a click:="_html">
+	</nav>
+*/
+
 import type { DispatchParams, ComposerCallback } from "./type_flyweight.js";
 
 import { composeAction } from "./action_event.js";
@@ -10,7 +30,6 @@ import { queued } from "./queue.js";
 import { composeArrayBuffer } from "./arraybuffer_events.js";
 
 export interface HyperEventsParamsInterface {
-	connected?: boolean;
 	eventNames: string[];
 	host: EventTarget;
 	target?: EventTarget;
@@ -22,12 +41,12 @@ export interface HyperEventsInterface {
 	disconnect(): void;
 }
 
-interface KindAndType {
-	kind: string;
-	htype: string;
+interface ActionAndResponseType {
+	action: string;
+	hType: string;
 }
 
-const hEventReactions = new Map<string, ComposerCallback>([
+const hypereventReactions = new Map<string, ComposerCallback>([
 	["_esmodule", composeEsModule],
 	["_json", composeJson],
 	["_html", composeHtml],
@@ -42,8 +61,6 @@ export class HyperEvents {
 	constructor(params: HyperEventsParamsInterface) {
 		this.#params = params;
 		this.#target = params.target ?? params.host;
-
-		if (this.#params.connected) this.connect();
 	}
 
 	connect() {
@@ -68,6 +85,11 @@ export class HyperEvents {
 	}
 }
 
+// need a better logic
+// every "request" based controller needs it
+// actions might be obtuse
+// get abort controller
+
 function dispatch(
 	event: Event,
 	dispatchTarget: EventTarget,
@@ -84,8 +106,14 @@ function dispatch(
 		if (target.hasAttribute(`${type}${infix}stop-immediate-propagation`))
 			return;
 
-		let kindAndType = getKindAndType(event, target, infix);
-		if (kindAndType) {
+		let actionAndResponseType = getActionAndResponseType(
+			event,
+			target,
+			infix,
+		);
+		if (actionAndResponseType) {
+			// has throttle || queue
+			// should throttle
 			let { throttle, abortController } = throttled({
 				target,
 				dispatchTarget,
@@ -96,12 +124,14 @@ function dispatch(
 			// find out if debounce update
 			if (throttle) continue;
 
-			let { kind, htype } = kindAndType;
+			// then get throttler (abort controller)
+
+			let { action, hType } = actionAndResponseType;
 			let dispatchParams: DispatchParams = {
-				type: htype,
+				hType,
 				target,
 				dispatchTarget,
-				kind,
+				type: action,
 				infix,
 				event,
 				abortController,
@@ -116,34 +146,35 @@ function dispatch(
 	}
 }
 
-function getKindAndType(
+function getActionAndResponseType(
 	event: Event,
 	target: Element,
 	infix: string,
-): KindAndType | undefined {
-	let { type: eventType } = event;
+): ActionAndResponseType | undefined {
+	let action = target.getAttribute(`${event.type}${infix}`);
+	let hType = target.getAttribute(`${event.type}${infix}htype`);
 
-	let kind = target.getAttribute(`${eventType}${infix}`);
-	if (!kind) return;
+	// allow es modules without an action type
+	if (null === action && hType === "_esmodule")
+		return { action: "__untitled-esmodule-action__", hType };
+	if (null === action) return;
 
-	let htype = target.getAttribute(`${eventType}${infix}type`);
-
-	if (hEventReactions.has(kind) && htype) return { kind, htype };
-	if ("_esmodule" === kind) return { kind, htype: htype || "_esmodule" };
-	if (kind && !htype) return { kind: "_action", htype: kind };
+	// allow actions without an htype
+	if (null === hType) return { action, hType: "_action" };
+	if (hypereventReactions.has(hType)) return { action, hType };
 }
 
 // this could just be an object, ergonomics might be better for debounce
 function dispatchEvent(params: DispatchParams) {
-	let { kind } = params;
+	let { hType } = params;
 
-	let composer = hEventReactions.get(kind);
+	let composer = hypereventReactions.get(hType);
 	if (!composer) return;
 
-	let queueable = composer(params);
-	if (!queueable) return;
+	let Atom = composer(params);
+	if (!Atom) return;
 
-	if (queued(params, queueable)) return;
+	if (queued(params, Atom)) return;
 
-	queueable.fetch();
+	Atom.exec();
 }

@@ -1,9 +1,3 @@
-/*
-	For now throttle-state resides in module scope.
-	
-	A stretch-goal might be attaching the queue map to the window itself.
-*/
-
 import memory from "./memory.js";
 
 interface Params {
@@ -42,6 +36,7 @@ export function throttled(params: Params): ThrottleResult {
 function getThrottleParams(dispatchParams: Params): number | undefined {
 	let { target, event, infix } = dispatchParams;
 
+	// get throttle target? _target or _window
 	let windowMsAttr = target.getAttribute(`${event.type}${infix}throttle-ms`);
 	if (null === windowMsAttr) return;
 

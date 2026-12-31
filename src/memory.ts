@@ -27,7 +27,7 @@ if (!memory) {
 	// Manual version bump required. Reflect package version.
 	// However, the property "version" is not required.
 	memory = Object.freeze({
-		version: "0.2.1",
+		version: "0.2.3",
 		throttler: new WeakMap<EventTarget, Throttler>(),
 		queue: new Queue(),
 		debounce: new WeakMap<EventTarget, Map<string, number>>(),

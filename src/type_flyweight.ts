@@ -1,45 +1,37 @@
 export interface DispatchParams {
-	kind: string;
+	type: string;
 	target: Element;
 	event: Event;
 	dispatchTarget: EventTarget;
-	abortController?: AbortController;
-	type: string;
+	abortController: AbortController | undefined;
+	hType: string;
 	infix: string;
 }
 
-interface RequestParams {
+export interface RequestParams {
 	method: string;
 	timeoutMs: number;
 	url: string;
 }
 
-export interface Queueable {
-	queued(): void;
-	fetch(): Promise<void> | undefined;
+export interface Atom {
+	queue(): void;
+	exec(): Promise<void> | undefined;
 }
 
 export interface ComposerCallback {
-	(params: DispatchParams): Queueable | undefined;
+	(params: DispatchParams): Atom | undefined;
 }
 
 export interface FetchParamsInterface {
+	type: string;
 	url: string;
 	method: string;
 }
 
 const FALLBACK_TIMEOUT_MS = 10000;
 
-export function createFetch(
-	dispatchParams: DispatchParams,
-): Request | undefined {
-	let requestParams = getRequestParams(dispatchParams);
-	if (!requestParams) return;
-
-	return createRequest(dispatchParams, requestParams);
-}
-
-function getRequestParams(
+export function getRequestParams(
 	dispatchParams: DispatchParams,
 ): RequestParams | undefined {
 	let { target, event, infix } = dispatchParams;
@@ -60,7 +52,7 @@ function getRequestParams(
 	};
 }
 
-function createRequest(
+export function createRequest(
 	dispatchParams: DispatchParams,
 	requestParams: RequestParams,
 ): Request {
@@ -71,11 +63,11 @@ function createRequest(
 	if (abortController) signals.push(abortController.signal);
 	let signal = AbortSignal.any(signals);
 
-	let formData: FormData | undefined;
-	if (target instanceof HTMLFormElement) formData = new FormData(target);
+	let body: FormData | undefined;
+	if (target instanceof HTMLFormElement) body = new FormData(target);
 
 	return new Request(url, {
-		body: formData,
+		body,
 		signal,
 		method,
 	});

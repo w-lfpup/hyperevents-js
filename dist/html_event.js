@@ -1,4 +1,4 @@
-import { createFetch } from "./type_flyweight.js";
+import { getRequestParams, createRequest } from "./type_flyweight.js";
 export class HtmlEvent extends Event {
     #requestState;
     constructor(requestState, eventInit) {
@@ -11,33 +11,34 @@ export class HtmlEvent extends Event {
 }
 class HtmlFetch {
     #dispatchParams;
-    #request;
-    constructor(dispatchParams, request) {
+    #requestParams;
+    constructor(dispatchParams, requestParams) {
         this.#dispatchParams = dispatchParams;
-        this.#request = request;
+        this.#requestParams = requestParams;
     }
-    queued() {
-        let { dispatchTarget } = this.#dispatchParams;
-        let { url, method } = this.#request;
-        let event = new HtmlEvent({ status: "queued", url, method });
+    queue() {
+        let { dispatchTarget, type } = this.#dispatchParams;
+        let { url, method } = this.#requestParams;
+        let event = new HtmlEvent({ status: "queued", url, method, type });
         dispatchTarget.dispatchEvent(event);
     }
-    fetch() {
-        return fetchHtml(this.#dispatchParams, this.#request);
+    exec() {
+        const request = createRequest(this.#dispatchParams, this.#requestParams);
+        return fetchHtml(this.#dispatchParams, request);
     }
 }
 export function composeHtml(dispatchParams) {
-    let htmlRequest = createFetch(dispatchParams);
-    if (!htmlRequest)
+    let requestParams = getRequestParams(dispatchParams);
+    if (!requestParams)
         return;
-    return new HtmlFetch(dispatchParams, htmlRequest);
+    return new HtmlFetch(dispatchParams, requestParams);
 }
 function fetchHtml(dispatchParams, request) {
-    if (dispatchParams.abortController?.signal.aborted)
+    if (request.signal.aborted)
         return;
-    let { dispatchTarget } = dispatchParams;
+    let { dispatchTarget, type } = dispatchParams;
     let { url, method } = request;
-    let event = new HtmlEvent({ status: "requested", url, method });
+    let event = new HtmlEvent({ status: "requested", url, method, type });
     dispatchTarget.dispatchEvent(event);
     return fetch(request)
         .then(resolveResponseBody)
@@ -48,6 +49,7 @@ function fetchHtml(dispatchParams, request) {
             html,
             url,
             method,
+            type,
         });
         dispatchTarget.dispatchEvent(event);
     })
@@ -57,6 +59,7 @@ function fetchHtml(dispatchParams, request) {
             error,
             url,
             method,
+            type,
         });
         dispatchTarget.dispatchEvent(event);
     });

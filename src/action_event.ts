@@ -7,25 +7,23 @@ declare global {
 	}
 }
 
-import type { DispatchParams, Queueable } from "./type_flyweight.js";
+import type { DispatchParams, Atom } from "./type_flyweight.js";
 
 export interface ActionQueuedInterface {
 	status: "queued";
-	type: string;
-	formData?: FormData;
-	target: EventTarget;
 	event: Event;
+	target: EventTarget;
+	type: string;
 }
 
-export interface ActionCompleteInterface {
+export interface ActionResolvedInterface {
 	status: "resolved";
-	type: string;
-	formData?: FormData;
-	target: EventTarget;
 	event: Event;
+	target: EventTarget;
+	type: string;
 }
 
-type ActionStatus = ActionQueuedInterface | ActionCompleteInterface;
+type ActionStatus = ActionQueuedInterface | ActionResolvedInterface;
 
 export interface ActionEventInterface extends Event {
 	action: ActionStatus;
@@ -40,28 +38,19 @@ export class ActionEvent extends Event implements ActionEventInterface {
 	}
 }
 
-class ActionFetch implements Queueable {
-	#formData: FormData | undefined = undefined;
-
+class Action implements Atom {
 	#dispatchParams;
-	#actionType;
 
-	constructor(dispatchParams: DispatchParams, actionType: string) {
+	constructor(dispatchParams: DispatchParams) {
 		this.#dispatchParams = dispatchParams;
-		this.#actionType = actionType;
-
-		let { target } = this.#dispatchParams;
-		if (target instanceof HTMLFormElement)
-			this.#formData = new FormData(target);
 	}
 
-	queued(): void {
+	queue(): void {
 		let { dispatchTarget, event, target } = this.#dispatchParams;
 
 		let actionEvent = new ActionEvent({
 			status: "queued",
-			type: this.#actionType,
-			formData: this.#formData,
+			type: this.#dispatchParams.type,
 			target,
 			event,
 		});
@@ -69,26 +58,22 @@ class ActionFetch implements Queueable {
 		dispatchTarget.dispatchEvent(actionEvent);
 	}
 
-	fetch(): Promise<void> | undefined {
+	exec(): Promise<void> | undefined {
 		if (this.#dispatchParams.abortController?.signal.aborted) return;
 
 		let { dispatchTarget, event, target } = this.#dispatchParams;
 
 		let actionEvent = new ActionEvent({
 			status: "resolved",
-			type: this.#actionType,
-			formData: this.#formData,
+			type: this.#dispatchParams.type,
 			target,
 			event,
 		});
 
 		dispatchTarget.dispatchEvent(actionEvent);
-		return;
 	}
 }
 
-export function composeAction(
-	dispatchParams: DispatchParams,
-): Queueable | undefined {
-	return new ActionFetch(dispatchParams, dispatchParams.type);
+export function composeAction(dispatchParams: DispatchParams): Atom {
+	return new Action(dispatchParams);
 }

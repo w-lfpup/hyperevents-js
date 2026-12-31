@@ -1,10 +1,10 @@
 import { HyperEvents } from "hyperevents";
 
-const _hyperEvents = new HyperEvents({
+const hyperEvents = new HyperEvents({
 	host: document,
-	connected: true,
 	eventNames: ["click"],
 });
+hyperEvents.connect();
 
 let count = 0;
 let span = document.querySelector("span");

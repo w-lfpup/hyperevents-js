@@ -1,4 +1,4 @@
-import { createFetch } from "./type_flyweight.js";
+import { getRequestParams, createRequest } from "./type_flyweight.js";
 export class JsonEvent extends Event {
     #requestState;
     constructor(requestState, eventInitDict) {
@@ -11,33 +11,34 @@ export class JsonEvent extends Event {
 }
 class JsonFetch {
     #dispatchParams;
-    #request;
-    constructor(dispatchParams, request) {
+    #requestParams;
+    constructor(dispatchParams, requestParams) {
         this.#dispatchParams = dispatchParams;
-        this.#request = request;
+        this.#requestParams = requestParams;
     }
-    queued() {
-        let { target } = this.#dispatchParams;
-        let { url, method } = this.#request;
-        let event = new JsonEvent({ status: "queued", url, method });
+    queue() {
+        let { target, type } = this.#dispatchParams;
+        let { url, method } = this.#requestParams;
+        let event = new JsonEvent({ status: "queued", url, method, type });
         target.dispatchEvent(event);
     }
-    fetch() {
-        return fetchJson(this.#dispatchParams, this.#request);
+    exec() {
+        const request = createRequest(this.#dispatchParams, this.#requestParams);
+        return fetchJson(this.#dispatchParams, request);
     }
 }
 export function composeJson(dispatchParams) {
-    let request = createFetch(dispatchParams);
-    if (!request)
+    let requestParams = getRequestParams(dispatchParams);
+    if (!requestParams)
         return;
-    return new JsonFetch(dispatchParams, request);
+    return new JsonFetch(dispatchParams, requestParams);
 }
 function fetchJson(dispatchParams, request) {
-    if (dispatchParams.abortController?.signal.aborted)
+    if (request.signal.aborted)
         return;
-    let { dispatchTarget } = dispatchParams;
+    let { dispatchTarget, type } = dispatchParams;
     let { url, method } = request;
-    let event = new JsonEvent({ status: "requested", url, method });
+    let event = new JsonEvent({ status: "requested", url, method, type });
     dispatchTarget.dispatchEvent(event);
     return fetch(request)
         .then(resolveResponseBody)
@@ -48,6 +49,7 @@ function fetchJson(dispatchParams, request) {
             json,
             url,
             method,
+            type,
         });
         dispatchTarget.dispatchEvent(event);
     })
@@ -57,6 +59,7 @@ function fetchJson(dispatchParams, request) {
             error,
             url,
             method,
+            type,
         });
         dispatchTarget.dispatchEvent(event);
     });

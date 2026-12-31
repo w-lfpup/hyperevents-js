@@ -9,11 +9,12 @@ declare global {
 
 import type {
 	DispatchParams,
+	RequestParams,
 	FetchParamsInterface,
-	Queueable,
+	Atom,
 } from "./type_flyweight.js";
 
-import { createFetch } from "./type_flyweight.js";
+import { getRequestParams, createRequest } from "./type_flyweight.js";
 
 interface JsonRequestQueuedInterface extends FetchParamsInterface {
 	status: "queued";
@@ -57,47 +58,49 @@ export class JsonEvent extends Event implements JsonEventInterface {
 	}
 }
 
-class JsonFetch implements Queueable {
+class JsonFetch implements Atom {
 	#dispatchParams;
-	#request;
+	#requestParams;
 
-	constructor(dispatchParams: DispatchParams, request: Request) {
+	constructor(dispatchParams: DispatchParams, requestParams: RequestParams) {
 		this.#dispatchParams = dispatchParams;
-		this.#request = request;
+		this.#requestParams = requestParams;
 	}
 
-	queued(): void {
-		let { target } = this.#dispatchParams;
+	queue(): void {
+		let { target, type } = this.#dispatchParams;
 
-		let { url, method } = this.#request;
-		let event = new JsonEvent({ status: "queued", url, method });
+		let { url, method } = this.#requestParams;
+		let event = new JsonEvent({ status: "queued", url, method, type });
 		target.dispatchEvent(event);
 	}
 
-	fetch(): Promise<void> | undefined {
-		return fetchJson(this.#dispatchParams, this.#request);
+	exec(): Promise<void> | undefined {
+		const request = createRequest(
+			this.#dispatchParams,
+			this.#requestParams,
+		);
+		return fetchJson(this.#dispatchParams, request);
 	}
 }
 
-export function composeJson(
-	dispatchParams: DispatchParams,
-): Queueable | undefined {
-	let request = createFetch(dispatchParams);
-	if (!request) return;
+export function composeJson(dispatchParams: DispatchParams): Atom | undefined {
+	let requestParams = getRequestParams(dispatchParams);
+	if (!requestParams) return;
 
-	return new JsonFetch(dispatchParams, request);
+	return new JsonFetch(dispatchParams, requestParams);
 }
 
 function fetchJson(
 	dispatchParams: DispatchParams,
 	request: Request,
 ): Promise<void> | undefined {
-	if (dispatchParams.abortController?.signal.aborted) return;
+	if (request.signal.aborted) return;
 
-	let { dispatchTarget } = dispatchParams;
+	let { dispatchTarget, type } = dispatchParams;
 	let { url, method } = request;
 
-	let event = new JsonEvent({ status: "requested", url, method });
+	let event = new JsonEvent({ status: "requested", url, method, type });
 	dispatchTarget.dispatchEvent(event);
 
 	return fetch(request)
@@ -109,6 +112,7 @@ function fetchJson(
 				json,
 				url,
 				method,
+				type,
 			});
 			dispatchTarget.dispatchEvent(event);
 		})
@@ -118,6 +122,7 @@ function fetchJson(
 				error,
 				url,
 				method,
+				type,
 			});
 			dispatchTarget.dispatchEvent(event);
 		});

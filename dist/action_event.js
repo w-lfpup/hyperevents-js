@@ -5,43 +5,34 @@ export class ActionEvent extends Event {
         this.action = actionStatus;
     }
 }
-class ActionFetch {
-    #formData = undefined;
+class Action {
     #dispatchParams;
-    #actionType;
-    constructor(dispatchParams, actionType) {
+    constructor(dispatchParams) {
         this.#dispatchParams = dispatchParams;
-        this.#actionType = actionType;
-        let { target } = this.#dispatchParams;
-        if (target instanceof HTMLFormElement)
-            this.#formData = new FormData(target);
     }
-    queued() {
+    queue() {
         let { dispatchTarget, event, target } = this.#dispatchParams;
         let actionEvent = new ActionEvent({
             status: "queued",
-            type: this.#actionType,
-            formData: this.#formData,
+            type: this.#dispatchParams.type,
             target,
             event,
         });
         dispatchTarget.dispatchEvent(actionEvent);
     }
-    fetch() {
+    exec() {
         if (this.#dispatchParams.abortController?.signal.aborted)
             return;
         let { dispatchTarget, event, target } = this.#dispatchParams;
         let actionEvent = new ActionEvent({
             status: "resolved",
-            type: this.#actionType,
-            formData: this.#formData,
+            type: this.#dispatchParams.type,
             target,
             event,
         });
         dispatchTarget.dispatchEvent(actionEvent);
-        return;
     }
 }
 export function composeAction(dispatchParams) {
-    return new ActionFetch(dispatchParams, dispatchParams.type);
+    return new Action(dispatchParams);
 }

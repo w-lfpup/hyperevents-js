@@ -1,8 +1,8 @@
-import { createFetch } from "./type_flyweight.js";
+import { getRequestParams, createRequest } from "./type_flyweight.js";
 export class ArrayBufferEvent extends Event {
     #requestState;
     constructor(requestState, eventInit) {
-        super("#html", eventInit);
+        super("#arraybuffer", eventInit);
         this.#requestState = requestState;
     }
     get requestState() {
@@ -11,33 +11,44 @@ export class ArrayBufferEvent extends Event {
 }
 class ArrayBufferFetch {
     #dispatchParams;
-    #request;
-    constructor(dispatchParams, request) {
+    #requestParams;
+    constructor(dispatchParams, requestParams) {
         this.#dispatchParams = dispatchParams;
-        this.#request = request;
+        this.#requestParams = requestParams;
     }
-    queued() {
-        let { dispatchTarget } = this.#dispatchParams;
-        let { url, method } = this.#request;
-        let event = new ArrayBufferEvent({ status: "queued", url, method });
+    queue() {
+        let { dispatchTarget, type } = this.#dispatchParams;
+        let { url, method } = this.#requestParams;
+        let event = new ArrayBufferEvent({
+            status: "queued",
+            url,
+            method,
+            type,
+        });
         dispatchTarget.dispatchEvent(event);
     }
-    fetch() {
-        return fetchArrayBuffer(this.#dispatchParams, this.#request);
+    exec() {
+        const request = createRequest(this.#dispatchParams, this.#requestParams);
+        return fetchArrayBuffer(this.#dispatchParams, request);
     }
 }
 export function composeArrayBuffer(dispatchParams) {
-    let ArrayBufferRequest = createFetch(dispatchParams);
-    if (!ArrayBufferRequest)
-        return;
-    return new ArrayBufferFetch(dispatchParams, ArrayBufferRequest);
+    let requestParams = getRequestParams(dispatchParams);
+    if (requestParams) {
+        return new ArrayBufferFetch(dispatchParams, requestParams);
+    }
 }
 function fetchArrayBuffer(dispatchParams, request) {
-    if (dispatchParams.abortController?.signal.aborted)
+    if (request.signal.aborted)
         return;
-    let { dispatchTarget } = dispatchParams;
+    let { dispatchTarget, type } = dispatchParams;
     let { url, method } = request;
-    let event = new ArrayBufferEvent({ status: "requested", url, method });
+    let event = new ArrayBufferEvent({
+        status: "requested",
+        url,
+        method,
+        type,
+    });
     dispatchTarget.dispatchEvent(event);
     return fetch(request)
         .then(resolveResponseBody)
@@ -48,6 +59,7 @@ function fetchArrayBuffer(dispatchParams, request) {
             arrayBuffer,
             url,
             method,
+            type,
         });
         dispatchTarget.dispatchEvent(event);
     })
@@ -57,6 +69,7 @@ function fetchArrayBuffer(dispatchParams, request) {
             error,
             url,
             method,
+            type,
         });
         dispatchTarget.dispatchEvent(event);
     });

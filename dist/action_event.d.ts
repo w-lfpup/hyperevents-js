@@ -1,33 +1,31 @@
 declare global {
-    interface GlobalEventHandlersEventMap {
-        ["#action"]: ActionEventInterface;
-    }
-    interface ElementEventMap {
-        ["action"]: ActionEventInterface;
-    }
+	interface GlobalEventHandlersEventMap {
+		["#action"]: ActionEventInterface;
+	}
+	interface ElementEventMap {
+		["action"]: ActionEventInterface;
+	}
 }
-import type { DispatchParams, Queueable } from "./type_flyweight.js";
+import type { DispatchParams, Atom } from "./type_flyweight.js";
 export interface ActionQueuedInterface {
-    status: "queued";
-    type: string;
-    formData?: FormData;
-    target: EventTarget;
-    event: Event;
+	status: "queued";
+	event: Event;
+	target: EventTarget;
+	type: string;
 }
-export interface ActionCompleteInterface {
-    status: "resolved";
-    type: string;
-    formData?: FormData;
-    target: EventTarget;
-    event: Event;
+export interface ActionResolvedInterface {
+	status: "resolved";
+	event: Event;
+	target: EventTarget;
+	type: string;
 }
-type ActionStatus = ActionQueuedInterface | ActionCompleteInterface;
+type ActionStatus = ActionQueuedInterface | ActionResolvedInterface;
 export interface ActionEventInterface extends Event {
-    action: ActionStatus;
+	action: ActionStatus;
 }
 export declare class ActionEvent extends Event implements ActionEventInterface {
-    action: ActionStatus;
-    constructor(actionStatus: ActionStatus, eventInit?: EventInit);
+	action: ActionStatus;
+	constructor(actionStatus: ActionStatus, eventInit?: EventInit);
 }
-export declare function composeAction(dispatchParams: DispatchParams): Queueable | undefined;
+export declare function composeAction(dispatchParams: DispatchParams): Atom;
 export {};

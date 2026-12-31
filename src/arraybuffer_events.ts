@@ -10,10 +10,11 @@ declare global {
 import type {
 	DispatchParams,
 	FetchParamsInterface,
-	Queueable,
+	Atom,
+	RequestParams,
 } from "./type_flyweight.js";
 
-import { createFetch } from "./type_flyweight.js";
+import { getRequestParams, createRequest } from "./type_flyweight.js";
 
 interface ArrayBufferRequestQueuedInterface extends FetchParamsInterface {
 	status: "queued";
@@ -51,7 +52,7 @@ export class ArrayBufferEvent
 	#requestState: ArrayBufferRequestState;
 
 	constructor(requestState: ArrayBufferRequestState, eventInit?: EventInit) {
-		super("#html", eventInit);
+		super("#arraybuffer", eventInit);
 		this.#requestState = requestState;
 	}
 
@@ -60,47 +61,62 @@ export class ArrayBufferEvent
 	}
 }
 
-class ArrayBufferFetch implements Queueable {
+class ArrayBufferFetch implements Atom {
 	#dispatchParams;
-	#request;
+	#requestParams;
 
-	constructor(dispatchParams: DispatchParams, request: Request) {
+	constructor(dispatchParams: DispatchParams, requestParams: RequestParams) {
 		this.#dispatchParams = dispatchParams;
-		this.#request = request;
+		this.#requestParams = requestParams;
 	}
 
-	queued(): void {
-		let { dispatchTarget } = this.#dispatchParams;
-		let { url, method } = this.#request;
+	queue(): void {
+		let { dispatchTarget, type } = this.#dispatchParams;
+		let { url, method } = this.#requestParams;
 
-		let event = new ArrayBufferEvent({ status: "queued", url, method });
+		let event = new ArrayBufferEvent({
+			status: "queued",
+			url,
+			method,
+			type,
+		});
 		dispatchTarget.dispatchEvent(event);
 	}
 
-	fetch(): Promise<void> | undefined {
-		return fetchArrayBuffer(this.#dispatchParams, this.#request);
+	exec(): Promise<void> | undefined {
+		const request = createRequest(
+			this.#dispatchParams,
+			this.#requestParams,
+		);
+
+		return fetchArrayBuffer(this.#dispatchParams, request);
 	}
 }
 
 export function composeArrayBuffer(
 	dispatchParams: DispatchParams,
-): Queueable | undefined {
-	let ArrayBufferRequest = createFetch(dispatchParams);
-	if (!ArrayBufferRequest) return;
-
-	return new ArrayBufferFetch(dispatchParams, ArrayBufferRequest);
+): Atom | undefined {
+	let requestParams = getRequestParams(dispatchParams);
+	if (requestParams) {
+		return new ArrayBufferFetch(dispatchParams, requestParams);
+	}
 }
 
 function fetchArrayBuffer(
 	dispatchParams: DispatchParams,
 	request: Request,
 ): Promise<void> | undefined {
-	if (dispatchParams.abortController?.signal.aborted) return;
+	if (request.signal.aborted) return;
 
-	let { dispatchTarget } = dispatchParams;
+	let { dispatchTarget, type } = dispatchParams;
 	let { url, method } = request;
 
-	let event = new ArrayBufferEvent({ status: "requested", url, method });
+	let event = new ArrayBufferEvent({
+		status: "requested",
+		url,
+		method,
+		type,
+	});
 	dispatchTarget.dispatchEvent(event);
 
 	return fetch(request)
@@ -112,6 +128,7 @@ function fetchArrayBuffer(
 				arrayBuffer,
 				url,
 				method,
+				type,
 			});
 			dispatchTarget.dispatchEvent(event);
 		})
@@ -121,6 +138,7 @@ function fetchArrayBuffer(
 				error,
 				url,
 				method,
+				type,
 			});
 			dispatchTarget.dispatchEvent(event);
 		});

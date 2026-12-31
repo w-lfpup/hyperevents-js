@@ -1,20 +1,15 @@
-/*
-	For now the queue-state resides in module scope.
-	
-	A stretch-goal might be attaching the queue map to the window itself.
-*/
-import type { DispatchParams, Queueable } from "./type_flyweight.js";
+import type { DispatchParams, Atom } from "./type_flyweight.js";
 
 import memory from "./memory.js";
 
 export class Queue {
-	#inRoute: Queueable | undefined;
-	#inbound: Queueable[] = [];
-	#outbound: Queueable[] = [];
+	#inRoute: Atom | undefined;
+	#inbound: Atom[] = [];
+	#outbound: Atom[] = [];
 
-	enqueue(atom: Queueable) {
+	enqueue(atom: Atom) {
 		this.#inbound.push(atom);
-		atom.queued();
+		atom.queue();
 
 		if (!this.#inRoute) this.#queueAtom();
 	}
@@ -33,16 +28,14 @@ export class Queue {
 
 	async #execAtom() {
 		if (this.#inRoute) {
-			await this.#inRoute.fetch();
+			await this.#inRoute.exec();
 			this.#queueAtom();
 		}
 	}
 }
 
-export function queued(
-	dispatchParams: DispatchParams,
-	atom: Queueable,
-): boolean {
+// There should be a check here
+export function queued(dispatchParams: DispatchParams, atom: Atom): boolean {
 	let { target, event, infix } = dispatchParams;
 
 	let queueAttr = target.hasAttribute(`${event.type}${infix}queue`);

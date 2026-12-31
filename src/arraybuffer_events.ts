@@ -11,9 +11,10 @@ import type {
 	DispatchParams,
 	FetchParamsInterface,
 	Atom,
+	RequestParams,
 } from "./type_flyweight.js";
 
-import { createFetch } from "./type_flyweight.js";
+import { getRequestParams, createRequest } from "./type_flyweight.js";
 
 interface ArrayBufferRequestQueuedInterface extends FetchParamsInterface {
 	status: "queued";
@@ -62,16 +63,16 @@ export class ArrayBufferEvent
 
 class ArrayBufferFetch implements Atom {
 	#dispatchParams;
-	#request;
+	#requestParams;
 
-	constructor(dispatchParams: DispatchParams, request: Request) {
+	constructor(dispatchParams: DispatchParams, requestParams: RequestParams) {
 		this.#dispatchParams = dispatchParams;
-		this.#request = request;
+		this.#requestParams = requestParams;
 	}
 
 	queue(): void {
 		let { dispatchTarget, type } = this.#dispatchParams;
-		let { url, method } = this.#request;
+		let { url, method } = this.#requestParams;
 
 		let event = new ArrayBufferEvent({
 			status: "queued",
@@ -83,16 +84,21 @@ class ArrayBufferFetch implements Atom {
 	}
 
 	exec(): Promise<void> | undefined {
-		return fetchArrayBuffer(this.#dispatchParams, this.#request);
+		const request = createRequest(
+			this.#dispatchParams,
+			this.#requestParams,
+		);
+
+		return fetchArrayBuffer(this.#dispatchParams, request);
 	}
 }
 
 export function composeArrayBuffer(
 	dispatchParams: DispatchParams,
 ): Atom | undefined {
-	let ArrayBufferRequest = createFetch(dispatchParams);
-	if (ArrayBufferRequest) {
-		return new ArrayBufferFetch(dispatchParams, ArrayBufferRequest);
+	let requestParams = getRequestParams(dispatchParams);
+	if (requestParams) {
+		return new ArrayBufferFetch(dispatchParams, requestParams);
 	}
 }
 

@@ -9,11 +9,12 @@ declare global {
 
 import type {
 	DispatchParams,
+	RequestParams,
 	FetchParamsInterface,
 	Atom,
 } from "./type_flyweight.js";
 
-import { createFetch } from "./type_flyweight.js";
+import { getRequestParams, createRequest } from "./type_flyweight.js";
 
 interface JsonRequestQueuedInterface extends FetchParamsInterface {
 	status: "queued";
@@ -59,31 +60,35 @@ export class JsonEvent extends Event implements JsonEventInterface {
 
 class JsonFetch implements Atom {
 	#dispatchParams;
-	#request;
+	#requestParams;
 
-	constructor(dispatchParams: DispatchParams, request: Request) {
+	constructor(dispatchParams: DispatchParams, requestParams: RequestParams) {
 		this.#dispatchParams = dispatchParams;
-		this.#request = request;
+		this.#requestParams = requestParams;
 	}
 
 	queue(): void {
 		let { target, type } = this.#dispatchParams;
 
-		let { url, method } = this.#request;
+		let { url, method } = this.#requestParams;
 		let event = new JsonEvent({ status: "queued", url, method, type });
 		target.dispatchEvent(event);
 	}
 
 	exec(): Promise<void> | undefined {
-		return fetchJson(this.#dispatchParams, this.#request);
+		const request = createRequest(
+			this.#dispatchParams,
+			this.#requestParams,
+		);
+		return fetchJson(this.#dispatchParams, request);
 	}
 }
 
 export function composeJson(dispatchParams: DispatchParams): Atom | undefined {
-	let request = createFetch(dispatchParams);
-	if (!request) return;
+	let requestParams = getRequestParams(dispatchParams);
+	if (!requestParams) return;
 
-	return new JsonFetch(dispatchParams, request);
+	return new JsonFetch(dispatchParams, requestParams);
 }
 
 function fetchJson(

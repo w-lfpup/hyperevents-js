@@ -8,7 +8,7 @@ export interface DispatchParams {
 	infix: string;
 }
 
-interface RequestParams {
+export interface RequestParams {
 	method: string;
 	timeoutMs: number;
 	url: string;
@@ -31,16 +31,16 @@ export interface FetchParamsInterface {
 
 const FALLBACK_TIMEOUT_MS = 10000;
 
-export function createFetch(
-	dispatchParams: DispatchParams,
-): Request | undefined {
-	let requestParams = getRequestParams(dispatchParams);
-	if (!requestParams) return;
+// export function createFetch(
+// 	dispatchParams: DispatchParams,
+// ): Request | undefined {
+// 	let requestParams = getRequestParams(dispatchParams);
+// 	if (!requestParams) return;
 
-	return createRequest(dispatchParams, requestParams);
-}
+// 	return createRequest(dispatchParams, requestParams);
+// }
 
-function getRequestParams(
+export function getRequestParams(
 	dispatchParams: DispatchParams,
 ): RequestParams | undefined {
 	let { target, event, infix } = dispatchParams;
@@ -61,7 +61,7 @@ function getRequestParams(
 	};
 }
 
-function createRequest(
+export function createRequest(
 	dispatchParams: DispatchParams,
 	requestParams: RequestParams,
 ): Request {

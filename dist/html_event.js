@@ -1,4 +1,4 @@
-import { createFetch } from "./type_flyweight.js";
+import { getRequestParams, createRequest } from "./type_flyweight.js";
 export class HtmlEvent extends Event {
     #requestState;
     constructor(requestState, eventInit) {
@@ -11,26 +11,27 @@ export class HtmlEvent extends Event {
 }
 class HtmlFetch {
     #dispatchParams;
-    #request;
-    constructor(dispatchParams, request) {
+    #requestParams;
+    constructor(dispatchParams, requestParams) {
         this.#dispatchParams = dispatchParams;
-        this.#request = request;
+        this.#requestParams = requestParams;
     }
     queue() {
         let { dispatchTarget, type } = this.#dispatchParams;
-        let { url, method } = this.#request;
+        let { url, method } = this.#requestParams;
         let event = new HtmlEvent({ status: "queued", url, method, type });
         dispatchTarget.dispatchEvent(event);
     }
     exec() {
-        return fetchHtml(this.#dispatchParams, this.#request);
+        const request = createRequest(this.#dispatchParams, this.#requestParams);
+        return fetchHtml(this.#dispatchParams, request);
     }
 }
 export function composeHtml(dispatchParams) {
-    let htmlRequest = createFetch(dispatchParams);
-    if (!htmlRequest)
+    let requestParams = getRequestParams(dispatchParams);
+    if (!requestParams)
         return;
-    return new HtmlFetch(dispatchParams, htmlRequest);
+    return new HtmlFetch(dispatchParams, requestParams);
 }
 function fetchHtml(dispatchParams, request) {
     if (request.signal.aborted)

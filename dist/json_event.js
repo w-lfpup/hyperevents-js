@@ -1,4 +1,4 @@
-import { createFetch } from "./type_flyweight.js";
+import { getRequestParams, createRequest } from "./type_flyweight.js";
 export class JsonEvent extends Event {
     #requestState;
     constructor(requestState, eventInitDict) {
@@ -11,26 +11,27 @@ export class JsonEvent extends Event {
 }
 class JsonFetch {
     #dispatchParams;
-    #request;
-    constructor(dispatchParams, request) {
+    #requestParams;
+    constructor(dispatchParams, requestParams) {
         this.#dispatchParams = dispatchParams;
-        this.#request = request;
+        this.#requestParams = requestParams;
     }
     queue() {
         let { target, type } = this.#dispatchParams;
-        let { url, method } = this.#request;
+        let { url, method } = this.#requestParams;
         let event = new JsonEvent({ status: "queued", url, method, type });
         target.dispatchEvent(event);
     }
     exec() {
-        return fetchJson(this.#dispatchParams, this.#request);
+        const request = createRequest(this.#dispatchParams, this.#requestParams);
+        return fetchJson(this.#dispatchParams, request);
     }
 }
 export function composeJson(dispatchParams) {
-    let request = createFetch(dispatchParams);
-    if (!request)
+    let requestParams = getRequestParams(dispatchParams);
+    if (!requestParams)
         return;
-    return new JsonFetch(dispatchParams, request);
+    return new JsonFetch(dispatchParams, requestParams);
 }
 function fetchJson(dispatchParams, request) {
     if (request.signal.aborted)

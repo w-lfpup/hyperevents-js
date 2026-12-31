@@ -7,6 +7,11 @@ export interface DispatchParams {
 	hType: string;
 	infix: string;
 }
+export interface RequestParams {
+	method: string;
+	timeoutMs: number;
+	url: string;
+}
 export interface Atom {
 	queue(): void;
 	exec(): Promise<void> | undefined;
@@ -19,6 +24,10 @@ export interface FetchParamsInterface {
 	url: string;
 	method: string;
 }
-export declare function createFetch(
+export declare function getRequestParams(
 	dispatchParams: DispatchParams,
-): Request | undefined;
+): RequestParams | undefined;
+export declare function createRequest(
+	dispatchParams: DispatchParams,
+	requestParams: RequestParams,
+): Request;

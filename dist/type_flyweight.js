@@ -1,11 +1,5 @@
 const FALLBACK_TIMEOUT_MS = 10000;
-export function createFetch(dispatchParams) {
-    let requestParams = getRequestParams(dispatchParams);
-    if (!requestParams)
-        return;
-    return createRequest(dispatchParams, requestParams);
-}
-function getRequestParams(dispatchParams) {
+export function getRequestParams(dispatchParams) {
     let { target, event, infix } = dispatchParams;
     let { type } = event;
     let url = target.getAttribute(`${type}${infix}url`);
@@ -22,7 +16,7 @@ function getRequestParams(dispatchParams) {
         method,
     };
 }
-function createRequest(dispatchParams, requestParams) {
+export function createRequest(dispatchParams, requestParams) {
     let { abortController, target } = dispatchParams;
     let { url, timeoutMs, method } = requestParams;
     let signals = [AbortSignal.timeout(timeoutMs)];

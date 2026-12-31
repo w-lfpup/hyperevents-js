@@ -9,12 +9,12 @@ declare global {
 
 import type {
 	DispatchParams,
+	RequestParams,
 	FetchParamsInterface,
 	Atom,
 } from "./type_flyweight.js";
 
-// createRequest makes more sense here
-import { createFetch } from "./type_flyweight.js";
+import { getRequestParams, createRequest } from "./type_flyweight.js";
 
 interface HtmlRequestQueuedInterface extends FetchParamsInterface {
 	status: "queued";
@@ -60,31 +60,35 @@ export class HtmlEvent extends Event implements HtmlEventInterface {
 
 class HtmlFetch implements Atom {
 	#dispatchParams;
-	#request;
+	#requestParams;
 
-	constructor(dispatchParams: DispatchParams, request: Request) {
+	constructor(dispatchParams: DispatchParams, requestParams: RequestParams) {
 		this.#dispatchParams = dispatchParams;
-		this.#request = request;
+		this.#requestParams = requestParams;
 	}
 
 	queue(): void {
 		let { dispatchTarget, type } = this.#dispatchParams;
-		let { url, method } = this.#request;
+		let { url, method } = this.#requestParams;
 
 		let event = new HtmlEvent({ status: "queued", url, method, type });
 		dispatchTarget.dispatchEvent(event);
 	}
 
 	exec(): Promise<void> | undefined {
-		return fetchHtml(this.#dispatchParams, this.#request);
+		const request = createRequest(
+			this.#dispatchParams,
+			this.#requestParams,
+		);
+		return fetchHtml(this.#dispatchParams, request);
 	}
 }
 
 export function composeHtml(dispatchParams: DispatchParams): Atom | undefined {
-	let htmlRequest = createFetch(dispatchParams);
-	if (!htmlRequest) return;
+	let requestParams = getRequestParams(dispatchParams);
+	if (!requestParams) return;
 
-	return new HtmlFetch(dispatchParams, htmlRequest);
+	return new HtmlFetch(dispatchParams, requestParams);
 }
 
 function fetchHtml(

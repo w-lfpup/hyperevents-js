@@ -1,4 +1,4 @@
-import { createFetch } from "./type_flyweight.js";
+import { getRequestParams, createRequest } from "./type_flyweight.js";
 export class ArrayBufferEvent extends Event {
     #requestState;
     constructor(requestState, eventInit) {
@@ -11,14 +11,14 @@ export class ArrayBufferEvent extends Event {
 }
 class ArrayBufferFetch {
     #dispatchParams;
-    #request;
-    constructor(dispatchParams, request) {
+    #requestParams;
+    constructor(dispatchParams, requestParams) {
         this.#dispatchParams = dispatchParams;
-        this.#request = request;
+        this.#requestParams = requestParams;
     }
     queue() {
         let { dispatchTarget, type } = this.#dispatchParams;
-        let { url, method } = this.#request;
+        let { url, method } = this.#requestParams;
         let event = new ArrayBufferEvent({
             status: "queued",
             url,
@@ -28,13 +28,14 @@ class ArrayBufferFetch {
         dispatchTarget.dispatchEvent(event);
     }
     exec() {
-        return fetchArrayBuffer(this.#dispatchParams, this.#request);
+        const request = createRequest(this.#dispatchParams, this.#requestParams);
+        return fetchArrayBuffer(this.#dispatchParams, request);
     }
 }
 export function composeArrayBuffer(dispatchParams) {
-    let ArrayBufferRequest = createFetch(dispatchParams);
-    if (ArrayBufferRequest) {
-        return new ArrayBufferFetch(dispatchParams, ArrayBufferRequest);
+    let requestParams = getRequestParams(dispatchParams);
+    if (requestParams) {
+        return new ArrayBufferFetch(dispatchParams, requestParams);
     }
 }
 function fetchArrayBuffer(dispatchParams, request) {

@@ -18,6 +18,16 @@
 	</nav>
 */
 
+/*
+	Allow parent elements to throttle child element actions
+	Requires iteration from bottom up to detect throttle from parent
+	Throttle any descendant?
+	Queue any descendant?
+	Debounce any descendant?
+	Could also find "queue" in the same manner, queue any descendant event?
+	For now everything is explicit and focused on one element at a time.
+*/
+
 import type { DispatchParams, ComposerCallback } from "./type_flyweight.js";
 
 import { composeAction } from "./action_event.js";
@@ -85,17 +95,14 @@ export class HyperEvents {
 	}
 }
 
-// need a better logic
-// every "request" based controller needs it
-// actions might be obtuse
-// get abort controller
-
 function dispatch(
 	event: Event,
 	dispatchTarget: EventTarget,
 	infix: string = ":",
 ) {
 	let { type } = event;
+
+	// iterate event composed path to find throttle (and maybe debounce and queue?)
 
 	for (let target of event.composedPath()) {
 		if (!(target instanceof Element)) continue;
@@ -124,8 +131,7 @@ function dispatch(
 			// find out if debounce update
 			if (throttle) continue;
 
-			// then get throttler (abort controller)
-
+			// then dispatch params! (abort controller)
 			let { action, hType } = actionAndResponseType;
 			let dispatchParams: DispatchParams = {
 				hType,

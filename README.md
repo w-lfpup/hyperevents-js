@@ -55,9 +55,9 @@ Dispatch an action event with the following syntax:
 <button click:="update_state"></button>
 ```
 
-The above declares that when a person `clicks` that button an `ActionEvent` is dispatched with the type `update_state`.
+The above declares when a person `clicks` a button an `ActionEvent` is dispatched with the type `update_state`.
 
-Then listen for `#action` events in javascript-land and .
+Now listen for `#action` events in javascript-land:
 
 ```ts
 document.addEventListener("#action", function (e: ActionEvent) {

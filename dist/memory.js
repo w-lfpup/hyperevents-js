@@ -1,4 +1,4 @@
-import { Queue } from "./queue.js";
+import { Queue } from "./type_flyweight.js";
 let memory = window.$hyperevents;
 if (!memory) {
     let descriptor = Object.getOwnPropertyDescriptor(window, "$hyperevents");

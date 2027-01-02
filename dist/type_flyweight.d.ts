@@ -24,6 +24,10 @@ export interface FetchParamsInterface {
 	url: string;
 	method: string;
 }
+export declare class Queue {
+	#private;
+	enqueue(atom: Atom): void;
+}
 export declare function getRequestParams(
 	dispatchParams: DispatchParams,
 ): RequestParams | undefined;

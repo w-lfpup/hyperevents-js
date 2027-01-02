@@ -1,5 +1,5 @@
 import type { Throttler } from "./throttle.js";
-import { Queue } from "./queue.js";
+import { Queue } from "./type_flyweight.js";
 declare global {
 	interface Window {
 		["$hyperevents"]: Readonly<RequiredMemory>;

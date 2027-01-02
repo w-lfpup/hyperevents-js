@@ -1,4 +1,32 @@
 const FALLBACK_TIMEOUT_MS = 10000;
+export class Queue {
+    #inRoute;
+    #inbound = [];
+    #outbound = [];
+    enqueue(atom) {
+        this.#inbound.push(atom);
+        atom.queue();
+        if (!this.#inRoute)
+            this.#queueAtom();
+    }
+    #queueAtom() {
+        if (!this.#outbound.length) {
+            while (this.#inbound.length) {
+                let pip = this.#inbound.pop();
+                if (pip)
+                    this.#outbound.push(pip);
+            }
+        }
+        this.#inRoute = this.#outbound.pop();
+        this.#execAtom();
+    }
+    async #execAtom() {
+        if (this.#inRoute) {
+            await this.#inRoute.exec();
+            this.#queueAtom();
+        }
+    }
+}
 export function getRequestParams(dispatchParams) {
     let { target, event, infix } = dispatchParams;
     let { type } = event;
